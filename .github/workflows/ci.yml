@@ -1,0 +1,29 @@
+name: POPY CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["feat/**", "fix/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      JWT_SECRET: ci-only-secret-not-for-production
+      POPY_NLC_BRIDGE_SECRET: ci-only-bridge-secret-not-for-production-32
+      NLC_LAND_DOCS_EVALUATE_URL: http://127.0.0.1:8000/api/v1/integrations/popy/evaluate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npm run build
